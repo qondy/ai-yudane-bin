@@ -16,6 +16,8 @@ import {
   formatMinutes,
 } from './stats';
 import { AiKind, Request, RequestInput, Routine, RoutineInput, Slot, Status, WhyMet } from './types';
+import { announceRankUp, renderRankCard } from './wakuwaku';
+import { XP_HINT, computeRank } from './yudane-waku';
 import { initClickTracking } from './analytics';
 
 initClickTracking();
@@ -841,7 +843,17 @@ function renderReview(): void {
   goodEmpty.classList.toggle('hidden', good.length > 0);
 }
 
+// ランク（称号）。依頼・定番がすべて読み込まれてから判定する（読み込み前の0件で保存してしまわないため）
+function renderRank(): void {
+  const box = document.getElementById('rank-box');
+  if (!box || !state.uid || !allLoaded()) return;
+  const r = computeRank(state.requests);
+  renderRankCard(box, r, XP_HINT);
+  announceRankUp(`yudane-rank-${state.uid}`, r, true, `Lv.${r.level} になりました。AIにゆだねる力が、ちゃんと育っています。`);
+}
+
 function renderAll(): void {
+  renderRank();
   renderTabs();
   if (!state.uid) return;
   if (state.tab === 'today') renderToday();
@@ -1617,6 +1629,7 @@ function onLogout(): void {
   state.requests = [];
   state.routines = [];
   state.loaded = { requests: false, routines: false };
+  document.getElementById('rank-box')?.classList.add('hidden');
   [reqOverlay, routineOverlay, pickOverlay, loadOverlay, receiveOverlay, rescueOverlay, whyOverlay, confirmOverlay].forEach(closeOverlay);
   state.whySend = null;
   state.editingReqId = null;
