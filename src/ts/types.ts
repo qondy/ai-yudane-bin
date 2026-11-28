@@ -9,8 +9,8 @@ export type AiKind = 'chatgpt' | 'claude' | 'gemini' | 'other';
 
 /**
  * 依頼の状態
- * stock: 受け箱（まだ便に載せていない） / planned: 便に載せた / sent: 依頼中 /
- * received: 受け取った / used: 活用した
+ * stock: ネタ帳（まだ頼んでいない） / planned: 旧版で便に載せたもの（ネタ帳として扱う） /
+ * sent: 頼んだ（記録） / received・used: 旧版のふりかえり済み（記録として扱う）
  */
 export type Status = 'stock' | 'planned' | 'sent' | 'received' | 'used';
 
@@ -37,6 +37,10 @@ export interface Request {
   memo: string;
   /** 定番の依頼から作られた場合の元ID */
   routineId: string | null;
+  /** 「いつもの」ネタから作られた記録の元ID */
+  netaId: string | null;
+  /** ネタ帳で「いつもの」にしているか（頼んでも消えず、何度も出てくる） */
+  pinned: boolean;
   /** 依頼した時刻（ms） */
   sentAt: number | null;
   /** 過ぎた便をあとから記録した（救済）か */

@@ -12,16 +12,19 @@ export const RANKS: RankDef[] = [
   { name: 'AIの船長', min: 1200 },
 ];
 
-export const XP_HINT = '依頼する +8 / 受け取る +5 / 活用する +10';
+export const XP_HINT = '頼む +8 / 👍役に立った +10';
 
-/** 経験値 = 依頼した数×8 ＋ 受け取った数×5 ＋ 活用した数×10（受け箱のままのものは数えない） */
+/**
+ * 経験値 = 頼んだ数×8 ＋ 👍（★4以上）×10（ネタ帳のままのものは数えない）。
+ * 旧版の「受け取った +5」「活用した +10」もそのまま数え、ランクが下がらないようにする
+ */
 export function computeRank(requests: Request[]): RankState {
   let xp = 0;
   requests.forEach((r) => {
     if (r.status === 'stock' || r.status === 'planned') return;
     xp += 8;
     if (r.status === 'received' || r.status === 'used') xp += 5;
-    if (r.status === 'used') xp += 10;
+    if (r.status === 'used' || r.rating >= 4) xp += 10;
   });
   return rankOf(xp, RANKS);
 }

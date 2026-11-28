@@ -37,6 +37,8 @@ export function subscribeRequests(uid: string, onData: (list: Request[]) => void
         whyMet: isWhyMet(data.whyMet) ? data.whyMet : null,
         memo: str(data.memo),
         routineId: typeof data.routineId === 'string' ? data.routineId : null,
+        netaId: typeof data.netaId === 'string' ? data.netaId : null,
+        pinned: data.pinned === true,
         sentAt: isNum(data.sentAt) ? data.sentAt : null,
         late: data.late === true,
         createdAt: toMillis(data.createdAt),
